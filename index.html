@@ -1093,7 +1093,7 @@ async function initAudio() {
   const src = ENG + `
 class TP extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.k=0;this.port.onmessage=m=>this.msg(m.data);}
 msg(d){const e=this.e;switch(d.t){case'proj':e.setProject(d.p);break;case'mix':if(e.p){e.p.tracks=d.tracks;e.p.fx=d.fx;e.p.bpm=d.bpm;e.p.lpb=d.lpb;e.p.swing=d.swing;}break;
-case'cell':e.setCell(d.pi,d.t,d.r,d.c);break;case'pat':e.setPattern(d.pi,d.pat);break;case'order':if(e.p)e.p.order=d.order;break;
+case'cell':e.setCell(d.pi,d.tr,d.r,d.c);break;case'pat':e.setPattern(d.pi,d.pat);break;case'order':if(e.p)e.p.order=d.order;break;
 case'smp':e.setSample(d.slot,d.s);break;case'smeta':if(e.samples[d.slot])e.samples[d.slot].meta=d.meta;break;
 case'play':e.play(d.mode,d.ord,d.pat,d.row);break;case'stop':e.stop();break;case'follow':e.followPat=d.pat;break;
 case'prev':e.preview(d.tr,d.c);break;case'prevOff':if(e.tb[8].cur)e.release(e.tb[8].cur,0.02);break;case'throw':e.tb[d.tr].throwD=d.v;break;}}
@@ -1113,7 +1113,7 @@ registerProcessor('tessera',TP);`;
 function engProj() { return { bpm: P.bpm, lpb: P.lpb, swing: P.swing, order: P.order, patterns: P.patterns, tracks: P.tracks, fx: P.fx }; }
 function post(m) { if (node) node.port.postMessage(m); }
 // granular updates: a note edit sends one cell, a tool sends one pattern; the whole project is only sent on load
-function sendCell(t, r, pi = UI.pat) { markPat(pi); post({ t: 'cell', pi, t, r, c: P.patterns[pi].tracks[t][r] }); const c = P.patterns[pi].tracks[t][r]; if (c && c.s !== undefined && !SD[c.s]) ensure(c.s); }
+function sendCell(t, r, pi = UI.pat) { markPat(pi); post({ t: 'cell', pi, tr: t, r, c: P.patterns[pi].tracks[t][r] }); const c = P.patterns[pi].tracks[t][r]; if (c && c.s !== undefined && !SD[c.s]) ensure(c.s); }
 const patT = {};
 function sendPat(pi = UI.pat) { markPat(pi); clearTimeout(patT[pi]); patT[pi] = setTimeout(() => post({ t: 'pat', pi, pat: P.patterns[pi] }), 15); tidySoon(); }
 function sendOrder() { saveSoon(); post({ t: 'order', order: P.order }); }
